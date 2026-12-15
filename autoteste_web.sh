@@ -80,7 +80,7 @@ dirb "https://$host_alvo" -S -z 100 -o pentest_dirb_ssl.txt -t 50 >> "$LOG_FILE"
 # Fase 5: Enumeração de Subdomínios DNS (Gobuster)
 echo ">>" | tee -a "$LOG_FILE"
 echo "✅ Fase 5: Gobuster - Enumeração de Subdomínios DNS..." | tee -a "$LOG_FILE"
-gobuster -t 30 -o pentest_gobuster.txt dns -d "$host_alvo" -w /usr/share/dirb/wordlists/common.txt >> "$LOG_FILE" 2>&1
+gobuster dns -d "$host_alvo" -w /usr/share/dirb/wordlists/common.txt -t 30 -o pentest_gobuster.txt >> "$LOG_FILE" 2>&1
 
 # Fase 6: Scanner de Vulnerabilidades Web (Nikto)
 echo ">>" | tee -a "$LOG_FILE"
