@@ -1,5 +1,7 @@
+cd ~/scripts_shell
+cat << 'EOF' > autoteste_web.sh
 #!/bin/bash
-# AutoTeste_WEB - Versão 3.2 (Revisada)
+# AutoTeste_WEB - Versão 3.3 (Revisada)
 # Autor: Daniel Henrique Amorim
 # Finalidade: Automação da fase de Reconhecimento e testes preliminares em aplicações Web
 # Escopo: Coleta de informações (Ping, WHOIS/RDAP, DNS), fuzzing de diretórios (Dirb/Gobuster),
@@ -8,7 +10,7 @@
 
 # Atualiza repositórios e garante a instalação das ferramentas necessárias
 apt update
-apt install -y net-tools whois rdap dirb gobuster nikto whatweb nmap
+apt install -y net-tools whois rdap dirb gobuster nikto nmap
 clear
 
 # Portas web padrão caso o usuário pressione Enter sem informar valores
@@ -26,7 +28,7 @@ LOG_FILE="01_pentest_log.txt"
 > pentest_nmap_ips_alvo.txt
 > pentest_nmap_vuln.gnmap
 
-echo "Script - AutoTeste_WEB, por Daniel Amorim - Versão 3.2" | tee -a "$LOG_FILE"
+echo "Script - AutoTeste_WEB, por Daniel Amorim - Versão 3.3" | tee -a "$LOG_FILE"
 echo "Digite o host alvo (Exemplo: scanme.nmap.org):" | tee -a "$LOG_FILE"
 read -r host_alvo
 
@@ -90,7 +92,11 @@ nikto -o pentest_nikto.txt -p "$PORTS" -h "$host_alvo" >> "$LOG_FILE" 2>&1
 # Fase 7: Mapeamento de Portas, Serviços e Scripts NSE (Nmap com -Pn caso ICMP esteja bloqueado)
 echo ">>" | tee -a "$LOG_FILE"
 echo "✅ Fase 7: Nmap - Identificando serviços e vulnerabilidades..." | tee -a "$LOG_FILE"
-nmap -Pn -sV -O --script vuln -p "$PORTS" "$host_alvo" -oA pentest_nmap_vuln --min-hostgroup 1000 --min-rate 1000 >> "$LOG_FILE" 2>&1
+if [ "$(id -u)" -eq 0 ]; then
+    nmap -Pn -sV -O --script vuln -p "$PORTS" "$host_alvo" -oA pentest_nmap_vuln --min-hostgroup 1000 --min-rate 1000 >> "$LOG_FILE" 2>&1
+else
+    nmap -Pn -sV --script vuln -p "$PORTS" "$host_alvo" -oA pentest_nmap_vuln --min-hostgroup 1000 --min-rate 1000 >> "$LOG_FILE" 2>&1
+fi
 
 # Fase 8: Identificação de Tecnologias e Banners Web (WhatWeb)
 echo ">>" | tee -a "$LOG_FILE"
@@ -107,3 +113,5 @@ grep "open" pentest_nmap_vuln.gnmap | awk '{ip=$2; ports=""; for (i=5; i<=NF; i+
 echo ">> Cheque os arquivos: pentest_ip_open_ports.txt e pentest_nmap_ips_alvo.txt" | tee -a "$LOG_FILE"
 echo "--- Data/Hora da finalização: $(date) ---" | tee -a "$LOG_FILE"
 echo ">> FINALIZADO - Verifique o arquivo de log: $LOG_FILE"
+EOF
+chmod +x autoteste_web.sh
