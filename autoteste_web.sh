@@ -1,5 +1,5 @@
 #!/bin/bash
-# AutoTeste_WEB - Versão 3.1 (Revisada)
+# AutoTeste_WEB - Versão 3.2 (Revisada)
 # Autor: Daniel Henrique Amorim
 # Finalidade: Automação da fase de Reconhecimento e testes preliminares em aplicações Web
 # Escopo: Coleta de informações (Ping, WHOIS/RDAP, DNS), fuzzing de diretórios (Dirb/Gobuster),
@@ -26,7 +26,7 @@ LOG_FILE="01_pentest_log.txt"
 > pentest_nmap_ips_alvo.txt
 > pentest_nmap_vuln.gnmap
 
-echo "Script - AutoTeste_WEB, por Daniel Amorim - Versão 3.1" | tee -a "$LOG_FILE"
+echo "Script - AutoTeste_WEB, por Daniel Amorim - Versão 3.2" | tee -a "$LOG_FILE"
 echo "Digite o host alvo (Exemplo: scanme.nmap.org):" | tee -a "$LOG_FILE"
 read -r host_alvo
 
@@ -43,22 +43,19 @@ echo "O log está sendo gravado em tempo real no arquivo: $LOG_FILE" | tee -a "$
 echo "--- Iniciando reconhecimento e testes web em $host_alvo ---" | tee -a "$LOG_FILE"
 echo "--- Data/Hora: $(date) ---" | tee -a "$LOG_FILE"
 
-# Fase 1: Verificação de conectividade (Ping)
+# Fase 1: Verificação de conectividade (Ping / ICMP)
 echo ">>" | tee -a "$LOG_FILE"
-echo "✅ Fase 1: Verificando conectividade com Ping..." | tee -a "$LOG_FILE"
+echo "✅ Fase 1: Verificando conectividade com Ping (ICMP)..." | tee -a "$LOG_FILE"
 
 if ! ping -c 4 "$host_alvo" > /dev/null 2>&1; then
     echo "" | tee -a "$LOG_FILE"
-    echo "🚨 ERRO DE CONECTIVIDADE!" | tee -a "$LOG_FILE"
-    echo "O host '$host_alvo' não respondeu ao ping ou não foi encontrado." | tee -a "$LOG_FILE"
-    echo "Cancelando o restante dos testes." | tee -a "$LOG_FILE"
-    exit 1
+    echo "⚠️  AVISO: O host '$host_alvo' não respondeu ao Ping (ICMP)." | tee -a "$LOG_FILE"
+    echo "ℹ️  Muitos servidores e firewalls bloqueiam o protocolo ICMP (Ping) para se ocultar na rede." | tee -a "$LOG_FILE"
+    echo "➡️  Não vamos desistir! Insistindo com as demais etapas de reconhecimento..." | tee -a "$LOG_FILE"
 else
     echo "" | tee -a "$LOG_FILE"
-    echo "✅ Conectividade básica OK." | tee -a "$LOG_FILE"
+    echo "✅ Conectividade básica via ICMP OK." | tee -a "$LOG_FILE"
 fi
-
-echo "Continuando com as demais etapas de reconhecimento..."
 
 # Fase 2: Registro de Domínio (WHOIS / RDAP)
 echo ">>" | tee -a "$LOG_FILE"
@@ -90,10 +87,10 @@ echo ">>" | tee -a "$LOG_FILE"
 echo "✅ Fase 6: Nikto - Varredura de configurações e falhas Web..." | tee -a "$LOG_FILE"
 nikto -o pentest_nikto.txt -p "$PORTS" -h "$host_alvo" >> "$LOG_FILE" 2>&1
 
-# Fase 7: Mapeamento de Portas, Serviços e Scripts NSE (Nmap)
+# Fase 7: Mapeamento de Portas, Serviços e Scripts NSE (Nmap com -Pn caso ICMP esteja bloqueado)
 echo ">>" | tee -a "$LOG_FILE"
 echo "✅ Fase 7: Nmap - Identificando serviços e vulnerabilidades..." | tee -a "$LOG_FILE"
-nmap -sV -O --script vuln -p "$PORTS" "$host_alvo" -oA pentest_nmap_vuln --min-hostgroup 1000 --min-rate 1000 >> "$LOG_FILE" 2>&1
+nmap -Pn -sV -O --script vuln -p "$PORTS" "$host_alvo" -oA pentest_nmap_vuln --min-hostgroup 1000 --min-rate 1000 >> "$LOG_FILE" 2>&1
 
 # Fase 8: Identificação de Tecnologias e Banners Web (WhatWeb)
 echo ">>" | tee -a "$LOG_FILE"
