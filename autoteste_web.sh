@@ -1,5 +1,3 @@
-cd ~/scripts_shell
-cat << 'EOF' > autoteste_web.sh
 #!/bin/bash
 # AutoTeste_WEB - Versão 3.3 (Revisada)
 # Autor: Daniel Henrique Amorim
@@ -113,5 +111,3 @@ grep "open" pentest_nmap_vuln.gnmap | awk '{ip=$2; ports=""; for (i=5; i<=NF; i+
 echo ">> Cheque os arquivos: pentest_ip_open_ports.txt e pentest_nmap_ips_alvo.txt" | tee -a "$LOG_FILE"
 echo "--- Data/Hora da finalização: $(date) ---" | tee -a "$LOG_FILE"
 echo ">> FINALIZADO - Verifique o arquivo de log: $LOG_FILE"
-EOF
-chmod +x autoteste_web.sh
